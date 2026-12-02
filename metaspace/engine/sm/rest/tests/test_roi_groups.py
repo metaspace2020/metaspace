@@ -126,8 +126,9 @@ def _run_diff_roi(labels, roi_ids=(1, 2, 3, 4), scope_roi_ids=None):
     data = MagicMock()
     data.prepare_data_for_diff_analysis.return_value = diff_data
     data.browser_arrays.return_value = arrays
-    with patch('sm.rest.diff_roi_manager.SMConfig.get_conf', return_value={}), patch(
-        'sm.rest.diff_roi_manager.DiffROIData', return_value=data
+    with (
+        patch('sm.rest.diff_roi_manager.SMConfig.get_conf', return_value={}),
+        patch('sm.rest.diff_roi_manager.DiffROIData', return_value=data),
     ):
         np.random.seed(0)
         df = DiffROIManager(db=MagicMock()).run_diff_roi(
@@ -188,9 +189,11 @@ def test_run_diff_roi_checks_the_whole_scope_belongs_to_the_dataset():
 )
 def test_run_diff_roi_rejects_bad_roi_id_sets(roi_ids, scope_roi_ids):
     data = MagicMock()
-    with patch('sm.rest.diff_roi_manager.SMConfig.get_conf', return_value={}), patch(
-        'sm.rest.diff_roi_manager.DiffROIData', return_value=data
-    ), pytest.raises(ValueError, match='subset of scope_roi_ids'):
+    with (
+        patch('sm.rest.diff_roi_manager.SMConfig.get_conf', return_value={}),
+        patch('sm.rest.diff_roi_manager.DiffROIData', return_value=data),
+        pytest.raises(ValueError, match='subset of scope_roi_ids'),
+    ):
         DiffROIManager(db=MagicMock()).run_diff_roi('ds', roi_ids, scope_roi_ids)
     data.check_roi_ids.assert_not_called()
     data.prepare_data_for_diff_analysis.assert_not_called()

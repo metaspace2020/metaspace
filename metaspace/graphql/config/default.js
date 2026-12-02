@@ -119,6 +119,11 @@ module.exports = {
     imzmlDownload: false,
   },
 
+  reprocess_notice: {
+    cutoff: null,
+    docs_url: null,
+  },
+
   metadataLookups: {
     colocalizationAlgos: [
       ['median_thresholded_cosine', 'Median-thresholded cosine distance'],

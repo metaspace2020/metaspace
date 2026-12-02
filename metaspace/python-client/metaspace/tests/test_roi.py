@@ -85,7 +85,7 @@ def test_validate_roi_geojson_rejects_an_out_of_bounds_vertex(sm: SMInstance, ro
         'properties': {'name': 'out of bounds'},
         'geometry': {
             'type': 'Polygon',
-            'coordinates': [[[0, 0], [0, 10 ** 9], [10 ** 9, 10 ** 9]]],
+            'coordinates': [[[0, 0], [0, 10**9], [10**9, 10**9]]],
         },
     }
 

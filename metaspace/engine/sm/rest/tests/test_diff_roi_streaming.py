@@ -5,6 +5,7 @@ image rows share a chunk, so bit-identical results require the same annotation g
 as the original run (annotation index order, ``rows`` per chunk). With a different
 ``rows`` the results agree to float32 precision only.
 """
+
 import numpy as np
 import pytest
 

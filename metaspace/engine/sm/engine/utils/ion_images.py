@@ -1,4 +1,5 @@
 """Ion images built from the m/z-sorted browser arrays, a few annotations at a time."""
+
 from concurrent.futures import ThreadPoolExecutor
 from typing import Iterator, Optional, Tuple
 

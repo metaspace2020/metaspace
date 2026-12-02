@@ -6,6 +6,7 @@ The output matches what slicing the m/z-sorted browser arrays would give: zero-i
 peaks are dropped as at ingestion (``ImzMLReader._process_spectrum``) and
 ``sort_like_browser`` applies the same stable sort and float32 cast as ``load_ds``.
 """
+
 from concurrent.futures import ThreadPoolExecutor
 from typing import Dict, Tuple
 

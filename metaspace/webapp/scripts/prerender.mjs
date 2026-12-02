@@ -37,6 +37,8 @@ class MemoryStorage {
 }
 globalThis.localStorage = new MemoryStorage()
 
+Object.defineProperty(globalThis, 'navigator', { value: undefined, configurable: true })
+
 const here = dirname(fileURLToPath(import.meta.url))
 const distDir = resolve(here, '../dist')
 const ssrEntry = resolve(here, '../dist-ssr/entry-server.mjs')

@@ -40,7 +40,7 @@
   become: yes
   apt:
     name: ['htop', 'iotop', 'mc', 'gcc', 'git', 'software-properties-common',
-           'python3-pip', 'libssl-dev']
+           'python3-pip', 'libssl-dev', 'libatomic1']
     state: present
     update_cache: yes
 

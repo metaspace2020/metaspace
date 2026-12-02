@@ -169,6 +169,7 @@ export default defineConfig({
               { text: 'Understanding Differential Analysis', link: '/guides/interpreting-results/understanding-differential-analysis' },
               { text: 'Understanding Spatial Segmentation', link: '/guides/interpreting-results/understanding-spatial-segmentation' },
               { text: 'Understanding Cross-Dataset Statistical Results', link: '/guides/interpreting-results/understanding-cross-dataset-statistical-results' },
+              { text: 'Reprocessing After the Engine Update', link: '/guides/interpreting-results/reprocessing-after-engine-update' },
             ],
           },
         ],

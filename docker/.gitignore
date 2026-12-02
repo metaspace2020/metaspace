@@ -2,3 +2,4 @@
 .env
 data/*
 docker-compose.custom.yml
+.DS_Store

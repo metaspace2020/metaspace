@@ -1,8 +1,9 @@
 from itertools import product
 from unittest.mock import patch
 
+import numpy as np
 import pandas as pd
-from pandas.util.testing import assert_frame_equal
+from pandas.testing import assert_frame_equal
 from scipy.sparse import coo_matrix
 
 from sm.engine.annotation.formula_validator import (
@@ -75,8 +76,11 @@ def test_formula_image_metrics(chaos_mock, spatial_mock, spectral_mock):
     expected_stddev = weighted_stddev(mz_image1.data, image1.data)[1]
     expected_metrics = {
         'chaos': 0.8,
-        'spatial': 0.9,
-        'spectral': 1.0,
+        # spatial_mock/spectral_mock return a value sliced from compute_metrics' float32 image
+        # array, i.e. a np.float32 scalar. Expect the same scalar type, so the column dtype follows
+        # the same pandas rule as the result: float64 on pandas 1.x, float32 on pandas 2.x.
+        'spatial': np.float32(0.9),
+        'spectral': np.float32(1.0),
         'msm': 1.0 * 0.9 * 0.8,
         'total_iso_ints': [image1.sum(), image1.sum()],
         'min_iso_ints': [0, 0],

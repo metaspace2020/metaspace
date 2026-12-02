@@ -22,6 +22,7 @@ import DownloadDialog from '../list/DownloadDialog'
 import { DatasetComparisonDialog } from '../comparison/DatasetComparisonDialog'
 import { SegmentationDialog } from '../segmentation/SegmentationDialog'
 import config from '../../../lib/config'
+import { confirmReprocess as confirmReprocessDialog, fetchReprocessNotice } from '../../../lib/reprocessNotice'
 import NewFeatureBadge, { hideFeatureBadge } from '../../../components/NewFeatureBadge'
 import { DefaultApolloClient, useQuery } from '@vue/apollo-composable'
 import './DatasetActionsDropdown.scss'
@@ -287,21 +288,17 @@ export const DatasetActionsDropdown = defineComponent({
       }
     }
 
-    const confirmReprocess = async () => {
+    const reprocessRequiredReason =
+      'The changes to the analysis options require the dataset to be reprocessed. ' +
+      'This dataset will be unavailable until reprocessing has completed. Do you wish to continue?'
+
+    /** Asks the server for the dataset's reprocess notice, then confirms (one dialog, or none when not needed). */
+    const confirmReprocess = async (reason?: string) => {
       try {
-        await ElMessageBox.confirm(
-          'The changes to the analysis options require the dataset to be reprocessed. ' +
-            'This dataset will be unavailable until reprocessing has completed. Do you wish to continue?',
-          'Reprocessing required',
-          {
-            type: 'warning',
-            confirmButtonText: 'Continue',
-            cancelButtonText: 'Cancel',
-          }
-        )
-        return true
-      } catch (e) {
-        // Ignore - user clicked cancel
+        const notice = await fetchReprocessNotice(apolloClient, props.dataset?.id)
+        return await confirmReprocessDialog({ notice, reason })
+      } catch (err) {
+        reportError(err)
         return false
       }
     }
@@ -358,7 +355,7 @@ export const DatasetActionsDropdown = defineComponent({
               name: 'dataset-browser',
               params: { dataset_id: props.dataset?.id },
             })
-          } else if (await confirmReprocess()) {
+          } else if (await confirmReprocess(reprocessRequiredReason)) {
             handleReprocess()
           }
           break
@@ -384,7 +381,9 @@ export const DatasetActionsDropdown = defineComponent({
           }
           break
         case 'reprocess':
-          handleReprocess()
+          if (await confirmReprocess()) {
+            handleReprocess()
+          }
           break
         default:
           // pass

@@ -74,7 +74,11 @@ def transfer_images(
     for image_id in image_ids:
         if image_id:
             image_path = Path(image_base_path) / old_image_type / image_id[:3] / image_id[3:]
-            image_key = f'{image_type}/{ds_id}/{image_id}'
+            # .value: since Python 3.11 f'{member}' of a (str, Enum) renders 'ImageType.ISO'
+            image_type_str = (
+                image_type.value if isinstance(image_type, image_storage.ImageType) else image_type
+            )
+            image_key = f'{image_type_str}/{ds_id}/{image_id}'
             fut = s3t.upload(fileobj=str(image_path), bucket=bucket_name, key=image_key)
             futures.append(fut)
     s3t.shutdown()

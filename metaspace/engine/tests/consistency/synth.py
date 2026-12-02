@@ -57,7 +57,7 @@ class ImageCase:
 
 def _blob(shape, center, sigma):
     ys, xs = np.mgrid[0 : shape[0], 0 : shape[1]]
-    return np.exp(-(((ys - center[0]) ** 2 + (xs - center[1]) ** 2) / (2 * sigma ** 2)))
+    return np.exp(-(((ys - center[0]) ** 2 + (xs - center[1]) ** 2) / (2 * sigma**2)))
 
 
 def _flatten(images: List[coo_matrix]) -> np.ndarray:

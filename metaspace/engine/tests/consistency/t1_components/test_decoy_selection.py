@@ -32,9 +32,6 @@ def test_decoy_selection_matches_reference(analysis_version):
     check_ref(f'decoy/v{analysis_version}/td_df', actual, partial(assert_tree, tol=None))
 
 
-@pytest.mark.xfail(
-    strict=True, reason='decoy draws follow input formula order; passes once input is sorted()'
-)
 @pytest.mark.parametrize('analysis_version', [1, 3])
 def test_decoy_selection_invariant_to_formula_order(analysis_version):
     formulas = make_formulas(40)

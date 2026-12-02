@@ -23,6 +23,7 @@ tests/e2e/screenshots
 
 # Build output
 /dist
+/dist-docs
 
 # SSR bundle used by scripts/prerender.mjs, thrown away after each build
 /dist-ssr

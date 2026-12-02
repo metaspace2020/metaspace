@@ -1,5 +1,5 @@
 import * as config from 'config'
-import { IConfig } from 'config'
+import { Config as NodeConfig } from 'config'
 import { Algorithm } from 'jsonwebtoken'
 import { Config as AWSConfig, S3 } from 'aws-sdk/index.d'
 
@@ -115,12 +115,16 @@ export interface Config {
   };
   aws?: AWSConfig;
   s3?: S3.ClientConfiguration; // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#constructor-property
+  reprocess_notice: {
+    cutoff: string | null; // ISO 8601 with a UTC offset; null or '' = off
+    docs_url: string | null;
+  };
   metadataLookups: {
     colocalizationAlgos: [string, string][]; // code, name
     defaultColocalizationAlgo: string;
   };
 }
 
-const _config = config as any as (Config & IConfig)
+const _config = config as any as (Config & NodeConfig)
 
 export default _config

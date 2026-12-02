@@ -3,6 +3,7 @@
 This module is shipped into AWS Lambdas: module-level imports must stay limited to the
 standard library and ``sm.engine.errors``.
 """
+
 import json
 import logging
 import os
@@ -309,7 +310,9 @@ def start_cancel_watcher(
                 continue
             logger.warning(f'Exiting process: cancel marker {key} found in bucket {bucket}')
             exit_fn(1)
-            return
+            # False positive: pylint takes exit_fn from its default os._exit (NoReturn), but callers
+            # may inject a returning callable (the tests do), and then the loop must stop here.
+            return  # pylint: disable=unreachable
 
     thread = Thread(target=watch, name='cost-cap-cancel-watcher', daemon=True)
     thread.start()

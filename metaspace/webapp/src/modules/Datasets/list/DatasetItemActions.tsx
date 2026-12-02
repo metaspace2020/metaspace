@@ -5,6 +5,7 @@ import DownloadDialog from './DownloadDialog'
 import reportError from '../../../lib/reportError'
 import { formatDatabaseLabel } from '../../MolecularDatabases/formatting'
 import config from '../../../lib/config'
+import { confirmReprocess, fetchReprocessNotice } from '../../../lib/reprocessNotice'
 import NewFeatureBadge, { hideFeatureBadge } from '../../../components/NewFeatureBadge'
 import './DatasetItemActions.scss'
 import RichText from '../../../components/RichText'
@@ -82,6 +83,8 @@ export default defineComponent({
       e.preventDefault()
       try {
         state.disabled = true
+        const notice = await fetchReprocessNotice(apolloClient, props.dataset.id)
+        if (!(await confirmReprocess({ notice }))) return
         await apolloClient.mutate({
           mutation: reprocessDatasetQuery,
           variables: {

@@ -3,7 +3,6 @@ import random
 import time
 from typing import Dict, List
 
-import numpy as np
 import pandas as pd
 
 from sm.engine.enrichment_db_molecule_mapping import get_mappings_by_formula
@@ -22,7 +21,7 @@ def select_all_records(moldb_id: int, ontdb_ids: List[int], molecules: pd.DataFr
         try:
             terms = get_mappings_by_formula(row['formula'], moldb_id, ontdb_ids)
             for term in terms:
-                modifier = row['modifier'] if row['modifier'] is not np.nan else ''
+                modifier = '' if pd.isna(row['modifier']) else row['modifier']
                 metabolites.append(
                     {
                         'ion': f'{row["formula"]}{modifier}',

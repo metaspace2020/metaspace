@@ -41,7 +41,7 @@ def main(argv=None) -> int:
                 ['git', 'rev-parse', '--show-toplevel'], text=True, stderr=subprocess.DEVNULL
             ).strip()
         )
-    except (subprocess.CalledProcessError, FileNotFoundError):
+    except subprocess.CalledProcessError, FileNotFoundError:
         root = None
 
     if root is None:

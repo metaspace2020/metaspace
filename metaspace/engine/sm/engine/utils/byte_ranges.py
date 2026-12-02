@@ -1,4 +1,5 @@
 """Merge byte ranges into few HTTP range requests."""
+
 from typing import Any, List, Tuple
 
 Range = Tuple[int, int, Any]  # start, end (exclusive), caller tag

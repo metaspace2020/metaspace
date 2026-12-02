@@ -245,7 +245,8 @@ def save_diagnostic_image(
     elif fmt == DiagnosticImageFormat.PARQUET:
         image_id = save_parquet_image(ds_id, data)
     else:
-        raise ValueError(f'Unknown format: {fmt}')
+        # .value: since Python 3.11 f'{member}' of a (str, Enum) renders 'DiagnosticImageFormat.PNG'
+        raise ValueError(f'Unknown format: {getattr(fmt, "value", fmt)}')
     image = DiagnosticImage(
         key=key,
         image_id=image_id,
@@ -271,7 +272,7 @@ def _run_diagnostic_fn(ds_id, type_, fn):
             break
         except Exception:
             logger.exception(
-                f'Exception generating {type_} diagnostic after {attempt + 1} attempts',
+                f'Exception generating {type_.value} diagnostic after {attempt + 1} attempts',
                 exc_info=True,
             )
             result = {'error': format_exc()}
@@ -314,12 +315,8 @@ def extract_dataset_diagnostics(
                 'n_spectra': imzml_reader.n_spectra,
                 'min_coords': imzml_reader.raw_coord_bounds[0].tolist(),
                 'max_coords': imzml_reader.raw_coord_bounds[1].tolist(),
-                'min_mz': (
-                    np.asscalar(imzml_reader.min_mz) if np.isfinite(imzml_reader.min_mz) else 0
-                ),
-                'max_mz': (
-                    np.asscalar(imzml_reader.max_mz) if np.isfinite(imzml_reader.max_mz) else 0
-                ),
+                'min_mz': (imzml_reader.min_mz.item() if np.isfinite(imzml_reader.min_mz) else 0),
+                'max_mz': (imzml_reader.max_mz.item() if np.isfinite(imzml_reader.max_mz) else 0),
                 'metadata': imzml_reader.metadata_summary,
             },
             'images': [mask_image],

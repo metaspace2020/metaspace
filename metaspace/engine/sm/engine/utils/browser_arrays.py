@@ -3,6 +3,7 @@
 ``mzs.npy``, ``ints.npy`` and ``sp_idxs.npy`` are raw float32 arrays globally sorted by m/z;
 ``mz_index.npy`` holds every ``INDEX_STEP``-th m/z (see ``load_ds._upload_imzml_browser_files``).
 """
+
 from concurrent.futures import ThreadPoolExecutor
 from typing import Iterator, Optional, Tuple
 

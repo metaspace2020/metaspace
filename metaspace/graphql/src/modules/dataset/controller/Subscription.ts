@@ -88,7 +88,8 @@ async function waitForChangeAndPublish(payload: DatasetStatusPayload) {
   try {
     const RABBITMQ_CHANNEL = 'sm_dataset_status'
     const conn = await Amqplib.connect(
-      `amqp://${config.rabbitmq.user}:${config.rabbitmq.password}@${config.rabbitmq.host}`
+      // RabbitMQ >= 4.1 refuses frame_max below 8192; amqplib 0.5 offers 4096 unless told otherwise
+      `amqp://${config.rabbitmq.user}:${config.rabbitmq.password}@${config.rabbitmq.host}?frameMax=131072`
     )
     const ch = await conn.createChannel()
     await ch.assertQueue(RABBITMQ_CHANNEL)

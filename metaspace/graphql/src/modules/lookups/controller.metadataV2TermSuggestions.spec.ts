@@ -28,7 +28,7 @@ describe('Query.metadataV2TermSuggestions', () => {
   })
   afterEach(onAfterEach)
 
-  const requestBody = () => MockElasticSearchClient.search.mock.calls[0][0].body
+  const requestBody = () => MockElasticSearchClient.search.mock.calls[0][0]
 
   it('aggregates CURIE+label from ds_meta_v2 and maps buckets', async() => {
     MockElasticSearchClient.search.mockResolvedValue({
@@ -120,8 +120,8 @@ describe('Query.metadataV2TermSuggestions', () => {
   it('clamps limit', async() => {
     await doQuery(q, { field: 'sample.disease', query: '', limit: -5 })
     await doQuery(q, { field: 'sample.disease', query: '', limit: 5000 })
-    expect(MockElasticSearchClient.search.mock.calls[0][0].body.aggs.field_counts.terms.size).toBe(1)
-    expect(MockElasticSearchClient.search.mock.calls[1][0].body.aggs.field_counts.terms.size).toBe(200)
+    expect(MockElasticSearchClient.search.mock.calls[0][0].aggs.field_counts.terms.size).toBe(1)
+    expect(MockElasticSearchClient.search.mock.calls[1][0].aggs.field_counts.terms.size).toBe(200)
   })
 
   it('rejects a field outside the v2 document', async() => {

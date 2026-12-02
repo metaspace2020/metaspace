@@ -1,13 +1,16 @@
 from __future__ import annotations
 
 import copy
+import importlib.util
 import inspect
 import logging
 import resource
+import sys
 import time
 from contextlib import ExitStack
 from datetime import datetime
 from itertools import chain
+from pathlib import Path
 from threading import Thread, current_thread
 from traceback import format_tb
 from typing import List, Callable, TypeVar, Iterable, Sequence, Dict, Optional, Tuple
@@ -18,6 +21,7 @@ import pandas as pd
 from lithops.future import ResponseFuture
 from lithops.storage import Storage
 from lithops.executors import StandaloneExecutor
+from lithops.libs import imp as lithops_imp
 
 from sm.engine.annotation_lithops.cost_cap import (
     WATCHDOG_INTERVAL,
@@ -45,6 +49,46 @@ MEM_LIMITS = {
 
 class LithopsStalledException(Exception):
     pass
+
+
+def ensure_include_modules_findable_by_lithops(module_names: Iterable[str]) -> None:
+    """Make the packages listed in Lithops' `include_modules` discoverable by its serializer.
+
+    Lithops resolves `include_modules` with a legacy `imp.find_module`-style scan of `sys.path`
+    (see `lithops.job.serialize.SerializeIndependent`). A package installed in editable mode by
+    modern pip/setuptools (PEP 660, e.g. `pip install -e .` of this engine) is importable only
+    through an import hook and has no `sys.path` entry, so Lithops logs "Could not find module"
+    at DEBUG level, ships nothing, and the workers fail with `ModuleNotFoundError: No module
+    named 'sm'`. Adding the package's parent directory to `sys.path` makes the scan succeed.
+
+    Args:
+        module_names: Module names as given to `include_modules` (dotted names allowed; only
+            the top-level package is resolved).
+    """
+    for module_name in module_names:
+        root_name = module_name.split('.')[0]
+        try:
+            lithops_imp.find_module(root_name)
+            continue  # Lithops can already find it
+        except ImportError:
+            pass
+
+        spec = importlib.util.find_spec(root_name)
+        if spec is None:
+            continue  # Not importable at all; leave it to Lithops to report
+        if spec.submodule_search_locations:
+            location = next(iter(spec.submodule_search_locations))
+        elif spec.has_location and spec.origin:
+            location = spec.origin
+        else:
+            continue
+
+        parent_dir = str(Path(location).resolve().parent)
+        if parent_dir not in sys.path:
+            logger.info(
+                f'Adding {parent_dir} to sys.path so that Lithops can ship module "{root_name}"'
+            )
+            sys.path.append(parent_dir)
 
 
 def _build_wrapper_func(
@@ -116,7 +160,7 @@ def _save_subtask_perf(
     cost_factors_plain = cost_factors.to_dict('list') if cost_factors is not None else None
     if futures:
         exec_times = [f.stats.get('worker_func_exec_time', -1) for f in futures]
-        mem_usages = [int(f.stats.get('worker_peak_memory_end', -1) / 1024 ** 2) for f in futures]
+        mem_usages = [int(f.stats.get('worker_peak_memory_end', -1) / 1024**2) for f in futures]
         request_ids = [f.activation_id for f in futures]
         if isinstance(futures.executor, StandaloneExecutor):
             instance_type = futures.executor.compute_handler.backend.master.get_instance_data()[
@@ -154,6 +198,83 @@ def _save_subtask_perf(
         else:
             subtask_summary = subtask_df.iloc[0].to_string()
         logger.debug(f'Subtasks:\n{subtask_summary}')
+
+
+def _clean_up_failed_job(executor, futures, exc: Exception) -> None:
+    """Stop and clean the Lithops job of an attempt whose `get_result()` raised.
+
+    Lithops 3.5.1 did this inside `wait()` on every exception: `compute_handler.clear(jobs,
+    exception=e)` stopped the job (localhost: drops its queued tasks and kills its running task
+    processes; standalone: `POST job/stop` to the master; Lambda: nothing) and
+    `clean(clean_cloudobjects=False, force=True)` handed the job's temporary data to Lithops'
+    background cleaner. Lithops 3.9.0 no longer does either when `get_result()` raises, so the
+    failed attempt's calls kept running beside the engine's retry. Cloudobjects are kept: the
+    retry reruns the map on the same input cloudobjects. Any failure here is only logged, so that
+    it can never replace the original exception or stop the retry.
+
+    Args:
+        executor: The Lithops executor that ran the failed attempt.
+        futures: The futures of the failed attempt, as returned by `executor.map`.
+        exc: The exception `get_result()` raised.
+    """
+    try:
+        job_keys = {future.job_key for future in futures}
+        executor.compute_handler.clear(job_keys, exception=exc)
+        executor.clean(fs=futures, clean_cloudobjects=False, force=True)
+    except Exception:  # pylint: disable=broad-except
+        logger.warning('Failed to clean up the failed attempt\'s Lithops job', exc_info=True)
+
+
+def _stop_job_monitor(executor) -> None:
+    """Let the Lithops job-monitor thread end once the attempt's results are in.
+
+    On Lithops 3.5.1 the storage monitor thread ended once every future of the job was ready. On
+    3.9.0 it stays alive (sleeping) after a successful `get_result()` until the executor is closed
+    or the process exits, so a long-lived daemon gathered one per Lithops executor per dataset.
+    `JobMonitor.stop()` only asks the thread to exit; 3.9.0 replaces a stopped monitor at the next
+    `map`. A failure here is only logged.
+
+    Args:
+        executor: The Lithops executor that ran the attempt.
+    """
+    try:
+        executor.job_monitor.stop()
+    except Exception:  # pylint: disable=broad-except
+        logger.warning('Failed to stop the Lithops job monitor', exc_info=True)
+
+
+def _is_worker_process_death(exc: Exception, futures) -> bool:
+    """Whether `exc` reports a worker function process that died without reporting its result.
+
+    Lithops 3.5.1 raised `MemoryError('HANDLER', …)` for every such death, which the engine retries
+    with more memory. Lithops 3.9.0 does that only for a SIGKILL and raises `RuntimeError('HANDLER',
+    reason)` for any other death (`worker/handler.py`, the only `RuntimeError('HANDLER', …)` in
+    Lithops). On the client the future drops the 'HANDLER' marker from the arguments and sets
+    `_handler_exception` instead, so the death is recognised by that flag on the future whose
+    exception `exc` is.
+
+    Args:
+        exc: The exception the failed attempt raised.
+        futures: The futures of the failed attempt, or None if `map` raised before creating them.
+
+    Returns:
+        True only for a `RuntimeError` that carried Lithops' 'HANDLER' marker (the worker handler's
+        job-runner death), never for an error without that marker (e.g. the client's
+        `Invocation failed`). Lithops sets the flag for any error whose first argument is 'HANDLER',
+        so a user error raised that way would match too; no engine code raises one.
+    """
+    if not isinstance(exc, RuntimeError):
+        return False
+    for future in futures or []:
+        future_exc = getattr(future, '_exception', None)
+        if (
+            getattr(future, '_handler_exception', False)
+            and isinstance(future_exc, tuple)
+            and len(future_exc) > 1
+            and future_exc[1] is exc
+        ):
+            return True
+    return False
 
 
 def exception_to_json_obj(exc):
@@ -236,6 +357,7 @@ class Executor:
 
         self.storage = Storage(lithops_config)
         self._include_modules = lithops_config['lithops'].get('include_modules', [])
+        ensure_include_modules_findable_by_lithops(self._include_modules)
         self._execution_timeout = lithops_config['lithops'].get('execution_timeout', 7200) + 60
         self._perf = perf or NullProfiler()
         self._cost_guard: Optional[CostGuard] = None
@@ -354,6 +476,7 @@ class Executor:
         runtime_memory = int(2 ** np.ceil(np.log2(runtime_memory)))
 
         if include_modules is not None:
+            ensure_include_modules_findable_by_lithops(include_modules)
             lithops_kwargs['include_modules'] = [*self._include_modules, *include_modules]
 
         guard = None if debug_run_locally else self._cost_guard
@@ -409,7 +532,10 @@ class Executor:
                 raise exc
 
             if (
-                isinstance(exc, (MemoryError, TimeoutError, OSError))
+                (
+                    isinstance(exc, (MemoryError, TimeoutError, OSError))
+                    or _is_worker_process_death(exc, futures)
+                )
                 and runtime_memory <= max(MEM_LIMITS.values())
                 and (max_memory is None or runtime_memory <= max_memory)
             ):
@@ -531,7 +657,15 @@ class Executor:
                         futures = executor.map(
                             wrapper_func, func_args, runtime_memory=runtime_memory, **lithops_kwargs
                         )
-                        return_vals = executor.get_result(futures)
+                        try:
+                            return_vals = executor.get_result(futures)
+                        except Exception as exc:
+                            # Still inside the VM mutex, so the master is asked to stop the
+                            # failed job before another attempt can take the VM
+                            _clean_up_failed_job(executor, futures, exc)
+                            raise
+                        finally:
+                            _stop_job_monitor(executor)
                         if is_standalone:
                             # Dismantle & wait for it to stop while the mutex is still active
                             # to avoid a race condition, as there's still some instability if a

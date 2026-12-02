@@ -2,6 +2,7 @@
 
 Output shape: { inferred_test, results, run_qc } per the engine callback contract.
 """
+
 # pylint: disable=invalid-name  # short loop/stats vars (r, p, q, rk, lg, md, s) are conventional
 from __future__ import annotations
 
@@ -493,7 +494,7 @@ def _per_label_group_results_limma(  # pylint: disable=too-many-locals
             groups, intensities, surviving_ids
         )
         result = _run_limma(Y, X, block_ids, contrasts)
-    except (ValueError, np.linalg.LinAlgError):
+    except ValueError, np.linalg.LinAlgError:
         return _null_pair_rows(label_group_name, cond_order, groups, intensities, surviving_ids)
 
     cond_rkeys = {c: [r['regionKey'] for r in regs] for c, regs in groups.items()}

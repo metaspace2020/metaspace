@@ -11,6 +11,7 @@ Usage (from metaspace/engine):
     python -m scripts.create_buckets sm-engine-dev sm-image-storage-dev
     python -m scripts.create_buckets --config conf/test_config.json sm-lithops-test
 """
+
 import argparse
 
 from sm.engine.config import SMConfig

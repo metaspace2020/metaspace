@@ -14,6 +14,7 @@ Per dataset:
 4. Load each annotation's principal iso-image (PNG-decoded into a 2D float32
    array) once and compute its mean intensity over every region mask.
 """
+
 from __future__ import annotations
 
 import logging

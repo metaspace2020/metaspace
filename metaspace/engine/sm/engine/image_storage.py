@@ -54,7 +54,10 @@ class ImageStorage:
 
     @staticmethod
     def _make_key(image_type, ds_id, img_id):
-        return f'{image_type}/{ds_id}/{img_id}'
+        # Since Python 3.11 f'{member}' of a (str, Enum) renders 'ImageType.ISO', not 'iso'. Use
+        # the value so the keys of the images already stored stay the same.
+        image_type_str = image_type.value if isinstance(image_type, ImageType) else image_type
+        return f'{image_type_str}/{ds_id}/{img_id}'
 
     def _get_object(self, image_type, ds_id, img_id):
         key = self._make_key(image_type, ds_id, img_id)
@@ -209,8 +212,7 @@ class _GetIonImagesForAnalysis(Protocol):
         hotspot_percentile: int = 99,
         max_size: Tuple[int, int] = None,
         max_mem_mb: int = 2048,
-    ) -> Tuple[np.ndarray, np.ndarray, Tuple[int, int]]:
-        ...
+    ) -> Tuple[np.ndarray, np.ndarray, Tuple[int, int]]: ...
 
 
 # pylint: disable=invalid-name

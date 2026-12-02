@@ -27,6 +27,7 @@ import { In, IsNull } from 'typeorm'
 import canEditEsDataset from '../operation/canEditEsDataset'
 import { hasSponsoredEditAccess } from '../../projectSponsorship/operation/hasSponsoredEditAccess'
 import canDeleteEsDataset from '../operation/canDeleteEsDataset'
+import { getReprocessNoticeCutoff } from '../operation/getReprocessNoticeCutoff'
 import { DatasetEnrichment as DatasetEnrichmentModel, EnrichmentDB } from '../../enrichmentdb/model'
 import * as moment from 'moment/moment'
 import { getDeviceInfo, hashIp, performAction } from '../../plan/util/canPerformAction'
@@ -60,6 +61,39 @@ const getDbDatasetById = async(ctx: Context, id: string): Promise<DbDataset | nu
     })
   })
   return await dataloader.load(id)
+}
+
+/**
+ * Whether a dataset's current results predate the reprocess-notice cutoff, i.e. its latest FINISHED annotation job
+ * finished before it. Batched (one query per page of datasets) but not cached, so a long-lived subscription context
+ * sees a reprocess that finished after its first push.
+ *
+ * `public.job.finish` is `timestamp without time zone` holding the engine's naive `datetime.now()`. The comparison
+ * assumes the engine processes and this database session share one time zone (the deployed layout, and the dev
+ * stack, where every container mounts the host's /etc/localtime and Postgres runs in the same zone): the cutoff
+ * instant is converted to the session's local wall-clock time in SQL, so the Node process's zone plays no part.
+ *
+ * @param ctx - Request context; the DataLoader lives in its cache.
+ * @param datasetId - Dataset id.
+ * @param cutoff - The cutoff instant from `getReprocessNoticeCutoff()`.
+ * @returns `true` when the dataset is affected; `false` when its latest FINISHED job is at or after the cutoff or it
+ *   has none.
+ */
+const isAnnotatedBeforeCutoff = async(ctx: Context, datasetId: string, cutoff: Date): Promise<boolean> => {
+  const cutoffIso = cutoff.toISOString()
+  const dataloader = ctx.contextCacheGet('isAnnotatedBeforeCutoffDataLoader', [cutoffIso], (cutoffIso) => {
+    return new DataLoader(async(datasetIds: string[]): Promise<boolean[]> => {
+      const rows: { ds_id: string }[] = await ctx.entityManager.query(`
+      SELECT ds_id FROM public.job
+      WHERE ds_id = ANY($1) AND status = 'FINISHED'
+      GROUP BY ds_id
+      HAVING max(finish) < ($2::timestamptz AT TIME ZONE current_setting('TimeZone'))`,
+      [datasetIds, cutoffIso])
+      const affected = new Set(rows.map(row => row.ds_id))
+      return datasetIds.map(id => affected.has(id))
+    }, { cache: false }) // batch only: a subscription reuses its context for every push, so never memoize
+  })
+  return await dataloader.load(datasetId)
 }
 
 const getEnrichment = async(ctx: Context, datasetId: string): Promise<any> => {
@@ -691,6 +725,14 @@ const DatasetResolvers: FieldResolversFor<Dataset, DatasetSource> = {
       })
     })
     return await dataloader.load(ds._source.ds_id)
+  },
+
+  async reprocessNotice(ds: DatasetSource, args: any, ctx: Context) {
+    const cutoff = getReprocessNoticeCutoff()
+    if (cutoff == null || !await isAnnotatedBeforeCutoff(ctx, ds._source.ds_id, cutoff)) {
+      return null
+    }
+    return { docsUrl: config.reprocess_notice.docs_url || null }
   },
 
   async scoringModel(ds: DatasetSource, args, ctx: Context): Promise<ScoringModel | null> {

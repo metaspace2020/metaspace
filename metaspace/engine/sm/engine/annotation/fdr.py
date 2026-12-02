@@ -74,8 +74,8 @@ def score_to_fdr_map(
             are going to be somehow manipulated (e.g. averaged over several rankings) before being
             made monotonic.
     """
-    target_hits = pd.Series(target_scores, name='target').value_counts()
-    decoy_hits = pd.Series(decoy_scores, name='decoy').value_counts()
+    target_hits = pd.Series(target_scores, name='target').value_counts().rename('target')
+    decoy_hits = pd.Series(decoy_scores, name='decoy').value_counts().rename('decoy')
     counts_df = pd.concat([target_hits, decoy_hits], axis=1).fillna(0).sort_index(ascending=False)
     cumulative_targets = counts_df.target.cumsum()
     cumulative_decoys = counts_df.decoy.cumsum()
@@ -158,6 +158,8 @@ class FDR:
 
     def _decoy_adduct_gen(self, target_formulas):
         np.random.seed(self.random_seed)
+        # Sort so each formula's seeded decoy draw doesn't depend on the DB's row order
+        target_formulas = sorted(target_formulas)
         target_modifiers = list(self.target_modifiers_df.decoy_modifier_prefix.items())
         if self.analysis_version < 3:
             # NOTE: These are later selected by index % decoy_sample_size. Generation order matters.

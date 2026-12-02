@@ -43,6 +43,7 @@ file that is excluded from git:
 Webapp and graphql are set to auto-reload if code changes, but they'll need to be restarted
 if dependencies change. Api, update-daemon and lithops-daemon will need to be manually
 restarted for code changes to take effect.
+Rebuild the engine images after changing `requirements.txt` (`docker-compose build api update-daemon lithops-daemon`).
 
 **Upgrading from the MinIO-based stack (before 2026-09-25):** the `storage` service is now RustFS,
 which reads MinIO's on-disk data directly. To keep your existing datasets:

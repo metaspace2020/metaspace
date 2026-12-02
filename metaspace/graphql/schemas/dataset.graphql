@@ -71,6 +71,14 @@ type Dataset {
 
   # Additional metadata and output data generated during processing
   diagnostics: [DatasetDiagnostic!]!
+
+  # Non-null when the dataset's latest successful annotation finished before this environment's engine upgrade,
+  # so reprocessing it may change its results. Null when the notice is not configured.
+  reprocessNotice: DatasetReprocessNotice
+}
+
+type DatasetReprocessNotice {
+  docsUrl: String
 }
 
 type FdrCounts {

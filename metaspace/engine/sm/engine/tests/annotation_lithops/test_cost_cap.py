@@ -315,11 +315,29 @@ def test_watcher_exits_when_marker_appears(caplog):
     assert any('cancel marker k' in r.getMessage() for r in caplog.records)
 
 
+class _StoppableBrokenStorage(BrokenStorage):
+    """BrokenStorage whose head_object starts succeeding once stopped, so the watcher ends."""
+
+    stopped = False
+
+    def head_object(self, bucket, key):
+        if not self.stopped:
+            raise RuntimeError('BrokenStorage.head_object called')
+        return {}
+
+
 def test_watcher_ignores_storage_errors():
     codes = []
-    thread = start_cancel_watcher(BrokenStorage(), 'b', 'k', interval=0.01, exit_fn=codes.append)
+    storage = _StoppableBrokenStorage()
+    thread = start_cancel_watcher(storage, 'b', 'k', interval=0.01, exit_fn=codes.append)
     time.sleep(0.05)
-    assert codes == [] and thread.is_alive() and thread.daemon
+    try:
+        assert codes == [] and thread.is_alive() and thread.daemon
+    finally:
+        # Without this the watcher polls for the rest of the session, and its time.sleep calls
+        # land in other tests that patch time.sleep (test_storage_buckets.py)
+        storage.stopped = True
+        thread.join(5)
 
 
 def test_read_others_ignores_done_records():

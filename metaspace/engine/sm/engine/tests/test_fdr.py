@@ -4,7 +4,7 @@ import pytest
 
 import numpy as np
 import pandas as pd
-from pandas.util.testing import assert_frame_equal
+from pandas.testing import assert_frame_equal
 
 from sm.engine.annotation.fdr import FDR, run_fdr_ranking
 from sm.engine.formula_parser import format_modifiers
@@ -197,3 +197,44 @@ def test_run_fdr_ranking():
     assert np.isclose(fdr, expected_fdr).all()
     assert np.isclose(fdr_ros, expected_fdr_ros).all()
     assert np.isclose(fdr_mono, expected_fdr_mono).all()
+
+
+@pytest.mark.parametrize('analysis_version', [1, 3])
+def test_fdr_decoy_adduct_selection_is_input_order_invariant(analysis_version):
+    formulas = ['H2O', 'C2H2', 'C8H20NO6P', 'C44H86NO8P', 'CO2']
+
+    def select_decoys(target_formulas):
+        fdr = FDR(
+            fdr_config={'decoy_sample_size': 5},
+            chem_mods=[],
+            neutral_losses=[],
+            target_adducts=['+H', '+Na', '+K'],
+            analysis_version=analysis_version,
+        )
+        fdr.decoy_adducts_selection(target_formulas=target_formulas)
+        return fdr.td_df.sort_values(by=['formula', 'tm', 'dm']).reset_index(drop=True)
+
+    assert_frame_equal(select_decoys(formulas), select_decoys(list(reversed(formulas))))
+
+
+@pytest.mark.parametrize('analysis_version', [1, 3])
+def test_fdr_decoy_adduct_selection_ignores_database_collation(analysis_version):
+    # `ORDER BY formula` follows the database collation: code-point order on a C-like collation,
+    # case-insensitive order on an en_US one. Both orders must give identical decoys.
+    formulas = ['CH4', 'Ca', 'C2H6', 'CO2', 'Cl2', 'CaCl2', 'H2O', 'Hg', 'HCl', 'NaCl', 'N2']
+    code_point_order = sorted(formulas)
+    case_insensitive_order = sorted(formulas, key=str.casefold)
+    assert code_point_order != case_insensitive_order
+
+    def select_decoys(target_formulas):
+        fdr = FDR(
+            fdr_config={'decoy_sample_size': 20},
+            chem_mods=[],
+            neutral_losses=[],
+            target_adducts=['+H', '+Na', '+K'],
+            analysis_version=analysis_version,
+        )
+        fdr.decoy_adducts_selection(target_formulas=target_formulas)
+        return fdr.td_df
+
+    assert_frame_equal(select_decoys(code_point_order), select_decoys(case_insensitive_order))

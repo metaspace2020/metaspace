@@ -2,6 +2,7 @@
 
 Fully mocked; no running S3 service is needed.
 """
+
 from unittest.mock import MagicMock, patch
 
 import botocore.exceptions

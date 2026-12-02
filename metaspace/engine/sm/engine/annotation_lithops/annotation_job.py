@@ -33,7 +33,6 @@ from sm.engine.util import split_s3_path, split_cos_path
 from sm.engine.utils.db_mutex import DBMutex
 from sm.engine.utils.perf_profile import Profiler
 
-
 logger = logging.getLogger('engine')
 
 
@@ -146,7 +145,8 @@ def _upload_moldbs_from_db(moldb_ids, storage, sm_storage):
         except StorageNoSuchKeyError:
             logger.info(f'Uploading {key}...')
             mols_query = DB().select(
-                'SELECT DISTINCT formula FROM molecule WHERE moldb_id = %s', (moldb_id,)
+                'SELECT DISTINCT formula FROM molecule WHERE moldb_id = %s ORDER BY formula',
+                (moldb_id,),
             )
             mols = [mol for mol, in mols_query]
             cobject = save_cobj(storage, mols, bucket=bucket, key=key)

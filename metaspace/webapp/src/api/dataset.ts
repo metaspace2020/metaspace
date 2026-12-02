@@ -720,6 +720,18 @@ export const getDatasetStatusQuery = gql`
   }
 `
 
+/** The notice shown before reprocessing a dataset annotated before the engine update; fetched when the user acts. */
+export const datasetReprocessNoticeQuery = gql`
+  query datasetReprocessNoticeQuery($id: String!) {
+    dataset(id: $id) {
+      id
+      reprocessNotice {
+        docsUrl
+      }
+    }
+  }
+`
+
 export const getDatasetEnrichmentQuery = gql`
   query getDatasetEnrichmentQuery(
     $id: String!

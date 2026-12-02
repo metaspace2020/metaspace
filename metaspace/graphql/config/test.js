@@ -77,4 +77,9 @@ config.features = {
   imzmlDownload: true,
 }
 
+config.reprocess_notice = {
+  cutoff: null,
+  docs_url: null,
+}
+
 module.exports = config

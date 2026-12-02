@@ -2,6 +2,7 @@
 
 The GraphQL client is mocked; nothing here touches the network.
 """
+
 import json
 from unittest.mock import MagicMock
 

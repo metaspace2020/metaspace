@@ -12,3 +12,4 @@ docs/_templates
 /typings/
 # Don't include reports from local sci-test runs
 /tests/reports/test-*.csv
+/tests/data/legacy*

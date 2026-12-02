@@ -43,7 +43,7 @@ def test_iter_chunks_reassembles_all_three_arrays():
     assert max(s3.request_sizes) <= 700
 
 
-@pytest.mark.parametrize('chunk_bytes', [4 * 1024, 4 * 3000, 10 ** 9])
+@pytest.mark.parametrize('chunk_bytes', [4 * 1024, 4 * 3000, 10**9])
 def test_iter_mz_windows_matches_full_array_searchsorted(chunk_bytes):
     mzs, ints, sp_idxs, files = make_arrays(5000)
     dup = float(mzs[123])

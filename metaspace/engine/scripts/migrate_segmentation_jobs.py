@@ -20,6 +20,7 @@ diagnostic row is deleted. The image itself is kept: the job now owns it.
 Other jobs of the dataset are not the diagnostic's and are listed and left
 alone, as are jobs whose dataset has no legacy diagnostic.
 """
+
 import argparse
 import json
 import logging

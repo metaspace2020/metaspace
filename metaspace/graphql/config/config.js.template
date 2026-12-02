@@ -85,6 +85,16 @@ config.contact.sci_email = "{{ sm_graphql_contact_sci_email }}";
 config.contact.tech_email = "{{ sm_graphql_contact_tech_email }}";
 config.contact.email = "{{ sm_graphql_contact_email }}";
 
+/* Notice shown before reprocessing a dataset annotated before the engine upgrade. Off while cutoff is null.
+   cutoff: this environment's cutover time, ISO 8601 with an explicit offset, e.g. "2026-12-01T09:00:00Z".
+     Without an offset or unparseable = off, with a warning at startup.
+   docs_url: absolute https URL; a relative path is ignored and the dialog shows no "Read more" link.
+   This template is rendered for every deployed environment: a value set here applies to all of them
+   unless it is edited per deploy. */
+config.reprocess_notice = {};
+config.reprocess_notice.cutoff = null;
+config.reprocess_notice.docs_url = 'https://metaspace2020.org/docs/guides/interpreting-results/reprocessing-after-engine-update.html';
+
 config.metadataLookups = {{ sm_graphql_metadata_lookups | default({}) | to_json }};
 
 module.exports = config;

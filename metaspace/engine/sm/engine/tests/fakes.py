@@ -1,4 +1,5 @@
 """Test doubles shared by the browser-array, .ibd and ion-image unit tests."""
+
 import re
 from io import BytesIO
 from unittest.mock import MagicMock

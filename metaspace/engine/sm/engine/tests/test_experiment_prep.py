@@ -4,6 +4,7 @@ DB and image-loading hooks are faked here. Real-DB + real image_storage
 integration coverage lives in
 metaspace/engine/tests/test_experiment_prep_integration.py.
 """
+
 from unittest.mock import patch
 
 import numpy as np

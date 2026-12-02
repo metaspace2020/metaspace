@@ -65,6 +65,8 @@ import { getDatasetStatusQuery } from '../../api/dataset'
 import { ElMessage, ElMessageBox, ElAlert } from '../../lib/element-plus'
 import { isArray, isEqual, get } from 'lodash-es'
 import config from '../../lib/config'
+import reportError from '../../lib/reportError'
+import { confirmReprocess as confirmReprocessDialog, fetchReprocessNotice } from '../../lib/reprocessNotice'
 
 export default defineComponent({
   name: 'MetadataEditPage',
@@ -138,21 +140,18 @@ export default defineComponent({
       })
     }
 
-    const confirmReprocess = async () => {
+    // Asks the server for the dataset's reprocess notice, then shows one dialog carrying the reason (and the notice)
+    const confirmReprocess = async (datasetId) => {
       try {
-        await ElMessageBox.confirm(
-          'The changes to the analysis options require the dataset to be reprocessed. ' +
+        const notice = await fetchReprocessNotice(apolloClient, datasetId)
+        return await confirmReprocessDialog({
+          notice,
+          reason:
+            'The changes to the analysis options require the dataset to be reprocessed. ' +
             'This dataset will be unavailable until reprocessing has completed. Do you wish to continue?',
-          'Reprocessing required',
-          {
-            type: 'warning',
-            confirmButtonText: 'Continue',
-            cancelButtonText: 'Cancel',
-          }
-        )
-        return true
-      } catch (e) {
-        // Ignore - user clicked cancel
+        })
+      } catch (err) {
+        reportError(err)
         return false
       }
     }
@@ -226,7 +225,7 @@ export default defineComponent({
               /* Ignore exception raised when alert is closed */
             })
             return false
-          } else if (await confirmReprocess()) {
+          } else if (await confirmReprocess(datasetId)) {
             return saveDataset(datasetId, payload, { ...options, reprocess: true })
           }
         } else if (graphQLError && graphQLError.type === 'wrong_moldb_name') {

@@ -1,4 +1,5 @@
 """In-memory storage fakes shared by the cost cap tests."""
+
 from datetime import datetime, timezone
 from typing import Dict, List, Optional
 

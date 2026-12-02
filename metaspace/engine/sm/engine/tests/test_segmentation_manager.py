@@ -29,10 +29,13 @@ class FakeDB:
 
 
 def _make_mgr(db):
-    with patch(
-        'sm.rest.segmentation_manager.SMConfig.get_conf',
-        return_value={'rabbitmq': {}, 'services': {}},
-    ), patch('sm.rest.segmentation_manager.QueuePublisher', MagicMock()):
+    with (
+        patch(
+            'sm.rest.segmentation_manager.SMConfig.get_conf',
+            return_value={'rabbitmq': {}, 'services': {}},
+        ),
+        patch('sm.rest.segmentation_manager.QueuePublisher', MagicMock()),
+    ):
         return SegmentationManager(db)
 
 
