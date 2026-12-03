@@ -49,12 +49,8 @@ class QueueConsumer(Thread):
             msg = None
             try:
                 body = body.decode('utf-8')
-                self.logger.info(
-                    ' [v] Received message # %s from %s: %s',
-                    method.delivery_tag,
-                    properties.app_id,
-                    body,
-                )
+                tag, app_id = method.delivery_tag, properties.app_id
+                self.logger.info(f' [v] Received message # {tag} from {app_id}: {body}')
                 msg = json.loads(body)
 
                 if msg.get('action', None) == 'exit':
@@ -100,7 +96,7 @@ class QueueConsumer(Thread):
                 break
 
     def _poll(self):
-        self.logger.info('Connecting to %s', self.get_connect_url(hide_password=True))
+        self.logger.info(f'Connecting to {self.get_connect_url(hide_password=True)}')
         self._connection = pika.BlockingConnection(pika.URLParameters(self.get_connect_url()))
         self._channel = self._connection.channel()
         self._channel.queue_declare(
@@ -145,8 +141,7 @@ class QueuePublisher:
             channel = self.conn.channel()
             channel.queue_delete(queue=self.qname)
         except AMQPError as e:
-            # pylint: disable=logging-too-many-args
-            self.logger.error('Queue delete failed: %s - %s', self.qname, e)
+            self.logger.error(f'Queue delete failed: {self.qname} - {e}')
         finally:
             if self.conn:
                 self.conn.close()
@@ -168,8 +163,7 @@ class QueuePublisher:
             )
             self.logger.info(" [v] Sent {} to {}".format(json.dumps(msg), self.qname))
         except AMQPError as e:
-            # pylint: disable=logging-too-many-args
-            self.logger.error('Failed to publish a message: %s - %s', msg, e)
+            self.logger.error(f'Failed to publish a message: {msg} - {e}')
         finally:
             if self.conn:
                 self.conn.close()
