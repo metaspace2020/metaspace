@@ -1,5 +1,6 @@
 import os
 from dataclasses import dataclass
+from decimal import Decimal, localcontext
 from typing import List, Tuple
 
 import numpy as np
@@ -57,7 +58,11 @@ class ImageCase:
 
 def _blob(shape, center, sigma):
     ys, xs = np.mgrid[0 : shape[0], 0 : shape[1]]
-    return np.exp(-(((ys - center[0]) ** 2 + (xs - center[1]) ** 2) / (2 * sigma**2)))
+    exponents = -(((ys - center[0]) ** 2 + (xs - center[1]) ** 2) / (2 * sigma**2))
+    # np.exp picks a CPU-specific routine whose last bit varies; Decimal rounds correctly everywhere.
+    with localcontext() as ctx:
+        ctx.prec = 40
+        return np.array([[float(Decimal(v).exp()) for v in row] for row in exponents.tolist()])
 
 
 def _flatten(images: List[coo_matrix]) -> np.ndarray:
