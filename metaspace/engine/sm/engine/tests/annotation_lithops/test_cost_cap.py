@@ -7,6 +7,7 @@ import pytest
 
 from sm.engine.annotation_lithops.cost_cap import (
     CANCEL_ALLOWANCE,
+    EC2_PRICE,
     LEDGER_INTERVAL,
     LEDGER_WINDOW,
     CostGuard,
@@ -43,7 +44,8 @@ def test_lambda_cost_matches_aws_price():
 
 
 def test_ec2_cost_uses_32gb_minimum():
-    assert ec2_cost(16384, 3600) == pytest.approx(0.2538)
+    assert ec2_cost(16384, 3600) == pytest.approx(EC2_PRICE[32768])
+    assert ec2_cost(32768, 1800) == pytest.approx(EC2_PRICE[32768] / 2)
 
 
 @pytest.mark.parametrize(
