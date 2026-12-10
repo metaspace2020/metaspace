@@ -3,6 +3,7 @@ import { useHead } from '@unhead/vue'
 import type { RouteLocationNormalizedLoaded } from 'vue-router'
 import { SEO_ROUTES } from './seoRoutes'
 import config from './config'
+import { SPLIT_SEO } from '../modules/Split/splitContent'
 
 const disabledDomains = ['staging.metaspace2020.org', 'staging.metaspace2020.eu']
 
@@ -100,6 +101,10 @@ export function getSeoMetaForRoute(route: any | null) {
     title = 'METASPACE - Contact'
     robots = 'index, follow'
     description = 'Get in touch with the METASPACE team for quotes, group plans, support and collaborations.'
+  } else if (route.name === 'split') {
+    title = SPLIT_SEO.title
+    robots = 'index, follow'
+    description = SPLIT_SEO.description
   }
 
   const currentHost = getCurrentHost()

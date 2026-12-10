@@ -17,7 +17,7 @@ import { sendContactMessageMutation } from '../../api/user'
 import BlueskyIcon from '../../assets/inline/bluesky.png'
 import YoutubeIcon from '../../assets/inline/youtube-icon.png'
 // import config from '../../lib/config'
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRoute } from 'vue-router'
 import './Contact.scss'
 
 const GithubIcon = defineAsyncComponent(() => import('../../assets/inline/github.svg'))
@@ -60,10 +60,17 @@ export default defineComponent({
       { value: 'bug', label: 'Bug report' },
       { value: 'feature', label: 'Feature request' },
       { value: 'pro', label: 'METASPACE Pro' },
+      { value: 'split', label: 'Software and Knowledgebase change' },
       { value: 'software', label: 'Other software support' },
       { value: 'scientific', label: 'Scientific support' },
       { value: 'other', label: 'Other' },
     ]
+
+    const route = useRoute()
+    const requestedCategory = route?.query?.category
+    if (typeof requestedCategory === 'string' && categoryOptions.some((o) => o.value === requestedCategory)) {
+      form.category = requestedCategory
+    }
 
     const messageTemplates: Record<string, string> = {
       bug: `On <page>, dataset <datasetId>.

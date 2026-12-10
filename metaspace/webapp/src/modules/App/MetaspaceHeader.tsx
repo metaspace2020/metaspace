@@ -113,7 +113,7 @@ export default defineComponent({
     })
 
     const themeVariant = computed(() => store.getters.themeVariant)
-    const isOnSplitPage = computed(() => route.path === '/split')
+    const isOnSplitPage = computed(() => route.path === '/split/pro-academic')
 
     const isPrimaryColor = computed(() => {
       if (isOnSplitPage.value) {
@@ -635,7 +635,7 @@ export default defineComponent({
                   'pro',
                   [
                     { command: 'plans', label: 'Plans' },
-                    { command: 'split', label: 'Pro x Academic' },
+                    { command: 'split', label: 'Software vs Knowledgebase' },
                   ],
                   null,
                   '#FFAB3F',
@@ -693,7 +693,7 @@ export default defineComponent({
                     'pro-mobile',
                     [
                       { command: 'plans', label: 'Plans' },
-                      { command: 'split', label: 'Pro x Academic' },
+                      { command: 'split', label: 'Software vs Knowledgebase' },
                     ],
                     '',
                     '#FFAB3F'

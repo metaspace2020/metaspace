@@ -104,7 +104,7 @@ exports[`MetaspaceHeader > should match snapshot (logged in) 1`] = `
           </div>
           <div class=\\"mock-el-dropdown-menu\\">
             <div class=\\"el-dropdown-menu__item hover:!text-amber-500 hover:!bg-amber-500/10\\" style=\\"cursor: pointer;\\">Plans</div>
-            <div class=\\"el-dropdown-menu__item hover:!text-amber-500 hover:!bg-amber-500/10\\" style=\\"cursor: pointer;\\">Pro x Academic</div>
+            <div class=\\"el-dropdown-menu__item hover:!text-amber-500 hover:!bg-amber-500/10\\" style=\\"cursor: pointer;\\">Software vs Knowledgebase</div>
           </div>
         </div>
       </div>
@@ -225,7 +225,7 @@ exports[`MetaspaceHeader > should match snapshot (logged out) 1`] = `
           </div>
           <div class=\\"mock-el-dropdown-menu\\">
             <div class=\\"el-dropdown-menu__item hover:!text-amber-500 hover:!bg-amber-500/10\\" style=\\"cursor: pointer;\\">Plans</div>
-            <div class=\\"el-dropdown-menu__item hover:!text-amber-500 hover:!bg-amber-500/10\\" style=\\"cursor: pointer;\\">Pro x Academic</div>
+            <div class=\\"el-dropdown-menu__item hover:!text-amber-500 hover:!bg-amber-500/10\\" style=\\"cursor: pointer;\\">Software vs Knowledgebase</div>
           </div>
         </div>
       </div>

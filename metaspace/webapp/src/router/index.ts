@@ -100,7 +100,10 @@ const asyncPagesFreelyTyped = {
   DesignForms: () => import(/* webpackChunkName: "DesignBundle" */ '../design/FormsPage.vue'),
   ContactPage: () => import(/* webpackPrefetch: true, webpackChunkName: "ContactPage" */ '../modules/Contact/Contact'),
   FAQPage: () => import(/* webpackPrefetch: true, webpackChunkName: "FAQPage" */ '../modules/Faq/Faq'),
-  SplitPage: () => import(/* webpackPrefetch: true, webpackChunkName: "SplitPage" */ '../modules/Faq/Split'),
+  SplitPage: () =>
+    import(/* webpackPrefetch: true, webpackChunkName: "SplitPage" */ '../modules/Split/SoftwareKnowledgebasePage'),
+  SplitProAcademicPage: () =>
+    import(/* webpackPrefetch: true, webpackChunkName: "SplitProAcademicPage" */ '../modules/Faq/Split'),
 
   // Pages that connect with pro
 
@@ -155,6 +158,12 @@ export const routes: any = [
     meta: { footer: true },
   },
   { path: '/split', name: 'split', component: asyncPages.SplitPage, meta: { footer: true } },
+  {
+    path: '/split/pro-academic',
+    name: 'split-pro-academic',
+    component: asyncPages.SplitProAcademicPage,
+    meta: { footer: true },
+  },
   {
     path: '/datasets',
     name: 'dataset-list',

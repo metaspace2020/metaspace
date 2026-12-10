@@ -1,92 +1,94 @@
 .faq-page {
   padding-top: 0px !important;
-  
+
   .header {
-    @apply  text-white;
+    @apply text-white;
     min-height: 320px;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: var(--primary-color, #0F87EF);
-  }
-
-  .faq-collapse {
-    border: none !important;
-    background: transparent !important;
-    
-    .faq-collapse-item {
-      background: white;
-      border: 1px solid #e5e7eb;
-      border-radius: 8px;
-      margin-bottom: 1rem;
-      box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
-      overflow: hidden;
-      
-      &:last-child {
-        margin-bottom: 0;
-      }
-      
-      .el-collapse-item__header {
-        background: white !important;
-        border: none !important;
-        padding: 0 !important;
-        height: auto !important;
-        line-height: normal !important;
-        
-        &:hover {
-          background: #f9fafb !important;
-        }
-        
-        .el-collapse-item__arrow {
-          display: none !important;
-        }
-      }
-      
-      .el-collapse-item__wrap {
-        border: none !important;
-        background: white !important;
-      }
-      
-      .el-collapse-item__content {
-        background: white !important;
-        padding: 0 !important;
-      }
-      
-      &.is-active {
-        .el-collapse-item__header {
-          border-bottom: 1px solid #e5e7eb !important;
-        }
-      }
-    }
+    background: var(--primary-color, #0f87ef);
   }
 
   // Style links within FAQ answers to use dynamic theme colors
   .el-collapse-item__content {
     a {
-      color: var(--primary-color, #0F87EF) !important;
+      color: var(--primary-color, #0f87ef) !important;
       text-decoration: underline;
-      
+
       &:hover {
-        color: var(--primary-color-dark, #0D7BD6) !important;
+        color: var(--primary-color-dark, #0d7bd6) !important;
       }
     }
   }
 
   // Style other links in the header section
   a {
-    color: var(--primary-color, #0F87EF) !important;
-    
+    color: var(--primary-color, #0f87ef) !important;
+
     &:hover {
-      color: var(--primary-color-dark, #0D7BD6) !important;
+      color: var(--primary-color-dark, #0d7bd6) !important;
     }
   }
 
   // Override the white text color for links in header
   .header a {
     color: white !important;
-    
+
     &:hover {
       color: rgba(255, 255, 255, 0.8) !important;
+    }
+  }
+}
+
+// Collapsible question cards. Kept outside `.faq-page` so other pages (the
+// Software vs Knowledgebase page) can reuse the same look.
+.faq-collapse {
+  border: none !important;
+  background: transparent !important;
+
+  .faq-collapse-item {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+
+    .el-collapse-item__header {
+      background: white !important;
+      border: none !important;
+      padding: 0 !important;
+      height: auto !important;
+      line-height: normal !important;
+
+      &:hover {
+        background: #f9fafb !important;
+      }
+
+      .el-collapse-item__arrow {
+        display: none !important;
+      }
+    }
+
+    .el-collapse-item__wrap {
+      border: none !important;
+      background: white !important;
+    }
+
+    .el-collapse-item__content {
+      background: white !important;
+      padding: 0 !important;
+    }
+
+    &.is-active {
+      .el-collapse-item__header {
+        border-bottom: 1px solid #e5e7eb !important;
+      }
     }
   }
 }
