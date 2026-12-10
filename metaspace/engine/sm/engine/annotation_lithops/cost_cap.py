@@ -26,10 +26,10 @@ CANCEL_POLL_INTERVAL = 15  # seconds between cancel marker polls
 CANCEL_ALLOWANCE = 20  # seconds charged per still-running Lambda of a failed attempt
 
 EC2_PRICE: Dict[int, float] = {
-    32768: 0.2538,
-    65536: 0.5076,
-    131072: 1.0152,
-    262144: 2.0304,
+    32768:  0.31952,
+    65536:  0.63904,
+    131072: 1.27808,
+    262144: 2.55616,
 }
 
 
