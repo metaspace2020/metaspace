@@ -38,11 +38,23 @@ describe('SoftwareKnowledgebasePage', () => {
     const table = wrapper.find('table.sk-table')
     expect(table.exists()).toBe(true)
     const colHeaders = table.findAll('thead th[scope="col"]')
-    expect(colHeaders.map((th) => th.text())).toEqual([
-      'Area',
-      'METASPACE Knowledgebase (free)',
-      'METASPACE Software (subscription)',
-    ])
+    expect(colHeaders).toHaveLength(3)
+    expect(colHeaders[0].text()).toBe('Feature')
+    // The product columns are logo lockups with an accessible name and no other text.
+    const lockups = colHeaders.slice(1).map((th) => th.find('[role="img"]'))
+    expect(lockups.map((l) => l.attributes('aria-label'))).toEqual(['METASPACE Knowledgebase', 'METASPACE Software'])
+    expect(lockups.map((l) => l.find('img').attributes('alt'))).toEqual(['', ''])
+    expect(lockups.map((l) => l.find('img').attributes('width'))).toEqual(['30', '30'])
+    expect(lockups.map((l) => l.find('.sk-lockup__product').text())).toEqual(['Knowledgebase', 'Software'])
+    // The old footnote is gone; the funding line sits above the table instead.
+    expect(wrapper.text()).not.toContain('When grants fund specific functionality')
+    const intro = wrapper.find('[data-test="table-intro"]')
+    expect(intro.text()).toBe(
+      'The METASPACE Knowledgebase is funded by grants. When a grant pays for a feature as open source, that ' +
+        'feature is free in the Knowledgebase. See our grants.'
+    )
+    expect(intro.find('a').attributes('href')).toBe('/about#funding')
+    expect(wrapper.text()).not.toMatch(/20,000/)
     const rowHeaders = table.findAll('tbody th[scope="row"]')
     expect(rowHeaders.map((th) => th.text())).toEqual(SPLIT_TABLE.rows.map((row) => row.area))
     // Empty Knowledgebase cells carry a labelled dash, never a blank.
@@ -131,8 +143,8 @@ describe('SoftwareKnowledgebasePage', () => {
       expect(logomark.attributes('width')).toBe('54')
       expect(card.findAll('.sk-btn')).toHaveLength(1)
     }
-    expect(cards[0].find('.sk-card__product').text()).toBe('Knowledgebase')
-    expect(cards[1].find('.sk-card__product').text()).toBe('Software')
+    expect(cards[0].find('.sk-lockup__product').text()).toBe('Knowledgebase')
+    expect(cards[1].find('.sk-lockup__product').text()).toBe('Software')
     expect(cards.map((card) => card.find('.sk-badge').text())).toEqual(['Free and open', 'By subscription'])
     cards.forEach((card, i) => {
       expect(card.findAll('.sk-card__bullets li').map((li) => li.text())).toEqual(SPLIT_CARDS[i].bullets)

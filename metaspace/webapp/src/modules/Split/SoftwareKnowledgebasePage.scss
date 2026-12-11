@@ -226,11 +226,28 @@ $sk-stack-cards: 800px;
     margin-left: -6px;
   }
 
-  &__lockup {
-    display: flex;
-    align-items: center;
-    gap: 13px;
+  &__bullets {
+    flex: 1;
+    margin: 0 0 28px;
+    padding-left: 1.1rem;
+    list-style: disc;
+    color: $sk-body;
+
+    li {
+      margin-bottom: 6px;
+    }
   }
+
+  .sk-btn {
+    align-self: flex-start;
+  }
+}
+
+// Logomark + wordmark + product line, shared by the cards and the table header.
+.sk-lockup {
+  display: flex;
+  align-items: center;
+  gap: 13px;
 
   &__logomark {
     width: 54px;
@@ -238,7 +255,7 @@ $sk-stack-cards: 800px;
     flex-shrink: 0;
   }
 
-  &__lockup-text {
+  &__text {
     display: flex;
     flex-direction: column;
     gap: 7px;
@@ -261,20 +278,25 @@ $sk-stack-cards: 800px;
     color: $sk-logo-ink;
   }
 
-  &__bullets {
-    flex: 1;
-    margin: 0 0 28px;
-    padding-left: 1.1rem;
-    list-style: disc;
-    color: $sk-body;
+  &--table {
+    gap: 8px;
 
-    li {
-      margin-bottom: 6px;
+    .sk-lockup__logomark {
+      width: 30px;
+      height: 30px;
     }
-  }
 
-  .sk-btn {
-    align-self: flex-start;
+    .sk-lockup__text {
+      gap: 4px;
+    }
+
+    .sk-lockup__wordmark {
+      width: 100px;
+    }
+
+    .sk-lockup__product {
+      font-size: 12px;
+    }
   }
 }
 
@@ -306,6 +328,18 @@ $sk-stack-cards: 800px;
 }
 
 // --- table ------------------------------------------------------------
+.sk-table-intro {
+  margin: 0 0 24px;
+  max-width: 900px;
+  font-size: 16px;
+  line-height: 1.55;
+  color: $sk-body;
+
+  a {
+    font-weight: 600;
+  }
+}
+
 .sk-table-wrap {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
@@ -332,10 +366,16 @@ $sk-stack-cards: 800px;
     background: $sk-surface;
     font-weight: 600;
     color: $sk-ink;
+    vertical-align: middle;
+    width: 39%;
+  }
+
+  // Same specificity as the `thead th` rule above so the override applies.
+  thead th.sk-table__feature {
+    width: 22%;
   }
 
   tbody th {
-    width: 20%;
     font-weight: 600;
     color: $sk-ink;
   }
@@ -356,12 +396,6 @@ $sk-stack-cards: 800px;
   &__empty {
     color: $sk-muted;
   }
-}
-
-.sk-footnote {
-  margin: 18px 0 0;
-  font-size: 15px;
-  color: $sk-muted;
 }
 
 // --- info boxes -------------------------------------------------------

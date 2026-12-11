@@ -65,19 +65,31 @@ const renderWithLink = (text: string, link?: SplitFaqLink) => {
 
 const renderAnswer = (item: SplitFaqItem) => renderWithLink(item.answer, item.link)
 
+// Logomark, wordmark and product line. `size` picks the card or the table variant.
+const renderLockup = (accent: SplitCard['accent'], product: string, size: 'card' | 'table', attrs = {}) => {
+  const px = size === 'card' ? 54 : 30
+  return (
+    <span class={`sk-lockup sk-lockup--${size}`} {...attrs}>
+      <img src={LOGOMARKS[accent]} alt="" class="sk-lockup__logomark -ml-1.5" width={px} height={px} />
+      <span class="sk-lockup__text">
+        <MetaspaceWordmark class="sk-lockup__wordmark" />
+        <span class="sk-lockup__product">{product}</span>
+      </span>
+    </span>
+  )
+}
+
 // The logo is the card's heading: announced once through the h2's aria-label,
 // with the artwork and the product line hidden from assistive technology.
 const renderCardLogo = (card: SplitCard) => (
   <h2 class="sk-card__logo" aria-label={card.title}>
-    <span class="sk-card__lockup" aria-hidden="true">
-      <img src={LOGOMARKS[card.accent]} alt="" class="sk-card__logomark" width={54} height={54} />
-      <span class="sk-card__lockup-text">
-        <MetaspaceWordmark class="sk-card__wordmark" />
-        <span class="sk-card__product">{card.product}</span>
-      </span>
-    </span>
+    {renderLockup(card.accent, card.product, 'card', { 'aria-hidden': 'true' })}
   </h2>
 )
+
+// Table column header: the same lockup, smaller, announced through role="img".
+const renderColumnLogo = (accent: SplitCard['accent'], product: string, label: string) =>
+  renderLockup(accent, product, 'table', { role: 'img', 'aria-label': label })
 
 export default defineComponent({
   name: 'SoftwareKnowledgebasePage',
@@ -156,14 +168,19 @@ export default defineComponent({
             <h2 id="sk-table-title" class="sk-h2">
               {SPLIT_TABLE.title}
             </h2>
+            <p class="sk-table-intro" data-test="table-intro">
+              {renderWithLink(SPLIT_TABLE.intro, SPLIT_TABLE.introLink)}
+            </p>
             <div class="sk-table-wrap">
               <table class="sk-table">
                 <thead>
                   <tr>
-                    <th scope="col">{SPLIT_TABLE.columns.area}</th>
-                    <th scope="col">{SPLIT_TABLE.columns.knowledgebase}</th>
+                    <th scope="col" class="sk-table__feature">
+                      {SPLIT_TABLE.columns.area}
+                    </th>
+                    <th scope="col">{renderColumnLogo('blue', 'Knowledgebase', SPLIT_TABLE.columns.knowledgebase)}</th>
                     <th scope="col" class="sk-table__software">
-                      {SPLIT_TABLE.columns.software}
+                      {renderColumnLogo('pro', 'Software', SPLIT_TABLE.columns.software)}
                     </th>
                   </tr>
                 </thead>
@@ -178,7 +195,6 @@ export default defineComponent({
                 </tbody>
               </table>
             </div>
-            <p class="sk-footnote">{SPLIT_TABLE.footnote}</p>
           </div>
         </section>
 

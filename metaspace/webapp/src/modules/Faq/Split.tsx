@@ -2,6 +2,9 @@ import { defineComponent } from 'vue'
 import { RouterLink } from 'vue-router'
 import './Split.scss'
 
+const OBSOLETE_AFTER = '16 February 2027'
+const ANNOUNCEMENT_ROUTE = '/split'
+
 export default defineComponent({
   name: 'SplitPage',
   props: {
@@ -18,12 +21,28 @@ export default defineComponent({
             <div class="max-w-4xl mx-auto text-center">
               <h1 class="text-4xl md:text-5xl font-bold mb-4">METASPACE split into Academic & Pro</h1>
               <p class="text-xl md:text-2xl opacity-90">
-                We are excited to share with you our new plan to improve METASPACE.
+                Obsolete by the change to METASPACE Knowledgebase and Software.
               </p>
             </div>
           </div>
 
           <div class="max-w-6xl mx-auto py-16 px-4">
+            <div
+              class="mb-12 p-6 rounded-lg border border-amber-300 bg-amber-50 text-gray-800 text-lg leading-relaxed"
+              role="note"
+              data-test="obsolete-note"
+            >
+              <p class="m-0">
+                <strong>This page applies only until {OBSOLETE_AFTER}.</strong> It describes the earlier split into
+                METASPACE Academic and METASPACE Pro, which is replaced by METASPACE Knowledgebase and METASPACE
+                Software. Read the{' '}
+                <RouterLink to={ANNOUNCEMENT_ROUTE} class="font-semibold underline text-blue-700 hover:text-blue-900">
+                  announcement of METASPACE Knowledgebase and Software
+                </RouterLink>
+                .
+              </p>
+            </div>
+
             {/* Main Content Section */}
             <div class="main-content mb-16">
               <div class="prose prose-lg max-w-none">

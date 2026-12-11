@@ -11,6 +11,7 @@ export const SPLIT_ROUTES = {
   plans: '/plans',
   contact: `/contact?category=${SPLIT_CONTACT_CATEGORY}`,
   upload: '/upload',
+  funding: '/about#funding',
   previous: '/split/pro-academic',
   faq: '#faq',
 } as const
@@ -49,7 +50,7 @@ export const SPLIT_CARDS: SplitCard[] = [
     product: 'Knowledgebase',
     badge: 'Free and open',
     bullets: [
-      'Supported by grants',
+      'All public datasets are open under the CC BY licence',
       'Access to all public dataset annotations and metadata',
       'Share data and annotations for publications',
       'New public datasets published in scheduled releases',
@@ -100,10 +101,16 @@ export interface SplitTableRow {
 
 export const SPLIT_TABLE = {
   title: 'What is in each',
+  // "{link}" is rendered as the funding link.
+  intro:
+    'The METASPACE Knowledgebase is funded by grants. When a grant pays for a feature as open source, that ' +
+    'feature is free in the Knowledgebase. {link}.',
+  introLink: { text: 'See our grants', to: SPLIT_ROUTES.funding },
   columns: {
-    area: 'Area',
-    knowledgebase: 'METASPACE Knowledgebase (free)',
-    software: 'METASPACE Software (subscription)',
+    area: 'Feature',
+    // The product columns show the logo lockups; these are their accessible names.
+    knowledgebase: 'METASPACE Knowledgebase',
+    software: 'METASPACE Software',
   },
   rows: [
     {
@@ -163,7 +170,6 @@ export const SPLIT_TABLE = {
       software: ['Spatial segmentation', 'Differential analysis', 'Enrichment analysis'],
     },
   ] as SplitTableRow[],
-  footnote: 'When grants fund specific functionality as open source, we will provide it in the Knowledgebase for free.',
 }
 
 export const SPLIT_INFO_BOXES = [

@@ -372,6 +372,7 @@ const AboutPage = defineComponent({
                 </a>{' '}
                 for more options.
               </p>
+              <div id="funding" />
               <h2 id="please-appreciate-those-who-funded-it">Funding</h2>
               <p>We acknowledge funding from the following sources:</p>
               <ul class="sm-about-funding">
