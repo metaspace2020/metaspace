@@ -14,6 +14,7 @@ export const SPLIT_ROUTES = {
   funding: '/about#funding',
   previous: '/split/pro-academic',
   faq: '#faq',
+  features: '#features',
 } as const
 
 export const SPLIT_SEO = {
@@ -192,8 +193,8 @@ export interface SplitFaqItem {
   /** Unique key, also the ElCollapse item name. */
   id: string
   question: string
-  /** Answer text; `link` is rendered in place of the "{link}" marker. */
-  answer: string
+  /** Answer text, or one string per paragraph; `link` is rendered in place of the "{link}" marker. */
+  answer: string | string[]
   link?: SplitFaqLink
 }
 
@@ -212,30 +213,56 @@ export const SPLIT_FAQ = {
         {
           id: 'why',
           question: 'Why is METASPACE making this change?',
+          answer: [
+            'To give each part of METASPACE a clear purpose and a secure future.',
+            "The Knowledgebase is the community's open resource for spatial metabolomics: public datasets from " +
+              'labs around the world, molecularly annotated, free to explore, cite and reuse under CC BY. It is ' +
+              'where you share the data behind a publication and where anyone can learn from data others have ' +
+              'shared. It is funded by grants and stays free.',
+            'The Software is the end-to-end solution built on top of it. It takes you from raw data to results in ' +
+              'one place, with private projects and the analysis tools. An end-to-end product needs continuous ' +
+              'development and user support, and subscriptions pay for that work.',
+            'Separating the two makes it clear what is free and why, and lets us keep improving both.',
+          ],
+        },
+        {
+          id: 'features',
+          question: 'Which features will be available in the Knowledgebase and in the Software?',
           answer:
-            'To keep a clear separation between free hosting of public data, which is committed to open science ' +
-            'and supported by grants, and software that needs user support and continuous development of new ' +
-            'features.',
+            'The Knowledgebase provides everything needed for free and FAIR submission of datasets for publication ' +
+            'or sharing with the community, and for everyone to access, visualise and search them. The Software ' +
+            'provides data submission, privacy, collaborative sharing and end-to-end analysis and interpretation, ' +
+            'including ROI selection, ROI intensity CSV export, ROI GeoJSON import and export, multi-dataset ' +
+            'comparison, the Kendrick plot and mean spectrum in the imzML browser, and off-sample filtering. ' +
+            'For the full list of features, see {link}.',
+          link: { text: 'what is in each', to: SPLIT_ROUTES.features },
         },
         {
           id: 'existing',
-          question: 'Does this affect datasets and accounts I already have?',
+          question:
+            'What happens with the datasets, accounts or subscription I already have on METASPACE Academic or ' +
+            'METASPACE Pro?',
           answer:
-            'Your datasets and accounts stay as they are. The tools that move to the Software require a ' +
-            'subscription, including on datasets already in the Knowledgebase. Off-sample filtering is the ' +
-            `exception: it only affects datasets submitted after ${SPLIT_DATE}.`,
+            'Datasets in METASPACE Academic become datasets of the Knowledgebase and continue to be provided ' +
+            'publicly under the CC BY 4.0 licence for free. Datasets in METASPACE Pro become datasets in METASPACE ' +
+            'Software, available to you provided you have a subscription. Your METASPACE Academic account becomes ' +
+            'an account in the Knowledgebase. Your account and subscription to METASPACE Pro convert to a ' +
+            'subscription to METASPACE Software.',
         },
         {
           id: 'open-source',
-          question: 'Is the engine still open source?',
-          answer: 'Yes. The annotation engine and code stay open source, and nothing about that changes.',
+          question: 'Is the engine for FDR-controlled annotation still open source?',
+          answer:
+            'Yes. The original annotation engine using MSM as published in {link} and the underlying source code ' +
+            'remain open and available for free in the Knowledgebase.',
+          link: { text: 'Palmer et al., Nature Methods 2017', to: 'https://doi.org/10.1038/nmeth.4072' },
         },
         {
           id: 'afford',
           question: "I can't afford a subscription. What can I do?",
           answer:
-            'You can still submit, annotate and share public data for free. If the subscription is out of reach ' +
-            'for your lab, {link} and tell us your situation.',
+            'You can still submit, annotate and share data publicly under the CC BY 4.0 licence for free. If the ' +
+            'subscription is out of reach for your lab, {link} and share more about your situation.',
           link: { text: 'send us a message', to: SPLIT_ROUTES.contact },
         },
       ],
@@ -245,15 +272,17 @@ export const SPLIT_FAQ = {
       items: [
         {
           id: 'always-free',
-          question: 'Will public submission always be free?',
-          answer: 'Public submission and annotation are free, supported by current grant funding.',
+          question: 'Does submission of datasets for publication or public sharing remain free?',
+          answer:
+            'Yes. Submission and annotation of datasets submitted for public use remain free, supported by ' +
+            'current grant funding.',
         },
         {
           id: 'before-release',
-          question: 'Can I see my own annotations before the scheduled release?',
+          question: "I have submitted a dataset to the Knowledgebase but don't see it published. Why?",
           answer:
-            `No. After ${SPLIT_DATE}, you see your dataset and annotations when the scheduled release that ` +
-            'includes them is published.',
+            'Datasets submitted to the Knowledgebase become available to you and everyone else publicly after the ' +
+            'batch annotation and the scheduled public release. Releases are planned to be weekly.',
         },
         {
           id: 'release-frequency',
@@ -262,10 +291,15 @@ export const SPLIT_FAQ = {
         },
         {
           id: 'ml-models',
-          question: 'Do the METASPACE-ML models change?',
+          question: 'Can I use METASPACE-ML in the Software and the Knowledgebase?',
           answer:
-            'Models already published stay free for public submissions. Models released after ' +
-            `${SPLIT_DATE} are part of the Software.`,
+            'The METASPACE-ML models published in {link} are available in the Knowledgebase, as are new models ' +
+            'developed as open source and funded by grants. Other new METASPACE-ML models released after ' +
+            `${SPLIT_DATE} are available only in the Software.`,
+          link: {
+            text: 'Wadie et al., Nature Communications 2024',
+            to: 'https://doi.org/10.1038/s41467-024-52213-9',
+          },
         },
         {
           id: 'python-client',
@@ -278,16 +312,11 @@ export const SPLIT_FAQ = {
       title: 'Software',
       items: [
         {
-          id: 'moving-features',
-          question: 'Which features move to the Software?',
-          answer:
-            'ROI selection, ROI intensity CSV export, ROI GeoJSON import and export, multi-dataset comparison, ' +
-            'the Kendrick plot and mean spectrum in the imzML browser, and off-sample filtering.',
-        },
-        {
           id: 'pro-users',
           question: 'Does anything change for Pro users?',
-          answer: "No. METASPACE Pro becomes METASPACE Software. You don't need to do anything.",
+          answer:
+            'No. Your subscription to Pro converts into a subscription to the Software. All features, accounts, ' +
+            'datasets and functionality available to you in Pro will be available in the Software.',
         },
         {
           id: 'cost',

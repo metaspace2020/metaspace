@@ -110,7 +110,9 @@ describe('SoftwareKnowledgebasePage', () => {
     await header.trigger('click')
     await nextTick()
     expect(items[0].classes()).toContain('is-active')
-    expect(items[0].text()).toContain('To keep a clear separation')
+    expect(items[0].text()).toContain('To give each part of METASPACE a clear purpose')
+    // A multi-paragraph answer renders one paragraph per entry.
+    expect(items[0].findAll('.sk-faq__answer')).toHaveLength(4)
     expect(items[0].find('.mock-el-icon').classes()).toContain('rotate-45')
 
     // Keyboard: Enter on the focused header toggles it back.

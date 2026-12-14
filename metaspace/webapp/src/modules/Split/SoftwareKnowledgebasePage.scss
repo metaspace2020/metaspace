@@ -441,6 +441,11 @@ $sk-stack-cards: 800px;
     font-size: 17px;
     line-height: 1.6;
     color: $sk-body;
+
+    // Multi-paragraph answers keep a gap between paragraphs.
+    + .sk-faq__answer {
+      margin-top: 12px;
+    }
   }
 }
 

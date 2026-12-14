@@ -55,7 +55,11 @@ const renderWithLink = (text: string, link?: SplitFaqLink) => {
   return (
     <>
       {before}
-      <a href={link.to} {...newTab}>
+      <a
+        href={link.to}
+        {...(link.to.startsWith('#') ? {} : newTab)}
+        onClick={link.to.startsWith('#') ? (e: MouseEvent) => scrollToHashSection(e, link.to) : undefined}
+      >
         {link.text}
       </a>
       {after}
@@ -63,7 +67,13 @@ const renderWithLink = (text: string, link?: SplitFaqLink) => {
   )
 }
 
-const renderAnswer = (item: SplitFaqItem) => renderWithLink(item.answer, item.link)
+// A multi-paragraph answer is an array; the link marker may appear in any paragraph.
+const renderAnswer = (item: SplitFaqItem) =>
+  (Array.isArray(item.answer) ? item.answer : [item.answer]).map((paragraph, i) => (
+    <p key={i} class="sk-faq__answer">
+      {renderWithLink(paragraph, item.link)}
+    </p>
+  ))
 
 // Logomark, wordmark and product line. `size` picks the card or the table variant.
 const renderLockup = (accent: SplitCard['accent'], product: string, size: 'card' | 'table', attrs = {}) => {
@@ -163,7 +173,7 @@ export default defineComponent({
           </div>
         </section>
 
-        <section class="sk-section" aria-labelledby="sk-table-title">
+        <section id="features" class="sk-section" aria-labelledby="sk-table-title">
           <div class="sk-shell">
             <h2 id="sk-table-title" class="sk-h2">
               {SPLIT_TABLE.title}
@@ -242,11 +252,7 @@ export default defineComponent({
                             </ElIcon>
                           </div>
                         ),
-                        default: () => (
-                          <div class="px-6 pb-6 pt-2">
-                            <p class="sk-faq__answer">{renderAnswer(item)}</p>
-                          </div>
-                        ),
+                        default: () => <div class="px-6 pb-6 pt-2">{renderAnswer(item)}</div>,
                       }}
                     </ElCollapseItem>
                   ))}
