@@ -19,6 +19,10 @@ export const CiteMetaspace = defineComponent({
           </RouterLink>
           .
         </p>
+        <p class="cite-meta-p">
+          In your methods, please also state whether your results were produced before or after the{' '}
+          <a href="/docs/whats-new.html#engine-update">METASPACE engine update</a>.
+        </p>
         <p>
           If you are preparing a scientific publication based on METASPACE annotations, create a
           <RouterLink to="/projects" class="ml-1">

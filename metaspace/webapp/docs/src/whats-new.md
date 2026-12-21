@@ -1,8 +1,41 @@
 ---
 sidebar: false
+engineUpdateDate: '[date to be set at deployment]'
 ---
 
 # What's new
+
+## December 2026
+
+### METASPACE engine update {#engine-update}
+
+On {{ $frontmatter.engineUpdateDate }} we updated the annotation engine, the part of METASPACE that processes your dataset and produces annotations. The update keeps the engine on current, supported software and makes FDR estimation reproducible.
+
+**Your existing results have not changed**, and you don't need to reprocess. If you do reprocess an older dataset, or compare it with newer ones, here is what to expect.
+
+#### Scientific changes
+
+- **More reproducible FDR.** To estimate FDR, METASPACE compares your annotations with decoys: implausible ions that should not be present in your sample. These are sampled at random. Before this update, reprocessing the same data could select different decoys. Now the same data always gets the same ones.
+- **FDR values may differ from before.** Because decoys are now selected differently, reprocessing an older dataset can move some annotations above or below an FDR threshold.
+- **MSM scores**, which measure how well the data match each molecule, stay essentially the same.
+
+#### Before you reprocess
+
+- **Export your results first** if you have published or shared them. Reprocessing replaces your current results, and we keep no copy. You can save them with "Export to CSV" in the annotation table.
+- **Changing dataset settings** can also trigger reprocessing, with the same effect.
+- **To compare datasets**, it's best to have them all processed with the same engine version, either all before or all after the update. Otherwise, some differences may come from the update and not from your samples.
+
+#### Technical changes
+
+The engine now runs on Python 3.14, with up-to-date scientific libraries, database and search servers. This applies to METASPACE's servers only: you don't need to change anything on your side, including your Python version if you use the Python client.
+
+#### Citing your results
+
+Keep citing METASPACE as before. In your methods, please also state whether your results were produced before or after {{ $frontmatter.engineUpdateDate }}, so readers know which engine version they came from. METASPACE shows when a dataset was submitted, but not when it was last processed, so contact us if you're not sure.
+
+#### Need more detail?
+
+If you need a detailed report on how this update affects your data, [contact us](https://metaspace2020.org/contact).
 
 ## November 2026
 

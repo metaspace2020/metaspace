@@ -6,7 +6,7 @@ import { initMockGraphqlClient } from '../tests/utils/mockGraphqlClient'
 
 // Copied from the Phase H spec, character for character.
 const NOTICE_TEXT =
-  'This dataset was last annotated before a major update of the METASPACE engine. Reprocessing it can slightly ' +
+  'This dataset was last annotated before a major update of the METASPACE engine. Reprocessing it can ' +
   'change its results, for example which annotations pass an FDR threshold, and the current results will be replaced.'
 const READ_MORE = 'Read more about what changed.'
 const REASON =

@@ -93,7 +93,7 @@ config.contact.email = "{{ sm_graphql_contact_email }}";
    unless it is edited per deploy. */
 config.reprocess_notice = {};
 config.reprocess_notice.cutoff = null;
-config.reprocess_notice.docs_url = 'https://metaspace2020.org/docs/guides/interpreting-results/reprocessing-after-engine-update.html';
+config.reprocess_notice.docs_url = 'https://metaspace2020.org/docs/whats-new.html#engine-update';
 
 config.metadataLookups = {{ sm_graphql_metadata_lookups | default({}) | to_json }};
 

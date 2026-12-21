@@ -18,7 +18,7 @@ export interface ConfirmReprocessOptions {
 
 const NOTICE_TITLE = 'Results may change'
 const NOTICE_TEXT =
-  'This dataset was last annotated before a major update of the METASPACE engine. Reprocessing it can slightly ' +
+  'This dataset was last annotated before a major update of the METASPACE engine. Reprocessing it can ' +
   'change its results, for example which annotations pass an FDR threshold, and the current results will be replaced.'
 
 /** Returns the URL when it is an absolute http(s) URL, otherwise null, so no link is rendered without a safe target. */

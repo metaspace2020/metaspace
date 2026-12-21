@@ -25,6 +25,9 @@ projects page:
 
 <YouTubeEmbed id="gnTXPQa4atc" />
 
+In your paper's methods, please also state whether your results were produced
+before or after the [METASPACE engine update](/whats-new#engine-update).
+
 ## What results look like
 
 For a reviewer link, you receive a private URL. Only recipients with the
